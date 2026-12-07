@@ -11,9 +11,12 @@ if [[ -r "${ZSH:-$HOME/.oh-my-zsh}/oh-my-zsh.sh" ]]; then
   plugins=(git)
   command -v docker >/dev/null 2>&1 && plugins+=(docker)
   ZSH_THEME=''
-  if [[ -r "$ZSH/custom/themes/powerlevel10k/powerlevel10k.zsh-theme" ]]; then
+  if [[ -r "${ZSH_CUSTOM:-$ZSH/custom}/themes/powerlevel10k/powerlevel10k.zsh-theme" ]]; then
     ZSH_THEME='powerlevel10k/powerlevel10k'
+    typeset -g POWERLEVEL9K_DISABLE_CONFIGURATION_WIZARD=true
   fi
+  zstyle -s ':omz:update' mode _dotfiles_omz_update || zstyle ':omz:update' mode disabled
+  unset _dotfiles_omz_update
   source "$ZSH/oh-my-zsh.sh"
 else
   autoload -Uz compinit
@@ -22,7 +25,11 @@ else
   autoload -Uz colors && colors
   PROMPT='%F{green}%n@%m%f %F{blue}%~%f %# '
 fi
-[[ ! -r "$HOME/.p10k.zsh" ]] || source "$HOME/.p10k.zsh"
+if [[ -r "$HOME/.p10k.zsh" ]]; then
+  source "$HOME/.p10k.zsh"
+elif [[ ${ZSH_THEME:-} == powerlevel10k/powerlevel10k ]]; then
+  source "${XDG_CONFIG_HOME:-$HOME/.config}/zsh/p10k.zsh"
+fi
 if command -v uv >/dev/null 2>&1; then eval "$(uv generate-shell-completion zsh)"; fi
 [[ ! -r "${XDG_CONFIG_HOME:-$HOME/.config}/zsh/local.zsh" ]] || source "${XDG_CONFIG_HOME:-$HOME/.config}/zsh/local.zsh"
 # Install hooks last so other prompt setup cannot overwrite them.

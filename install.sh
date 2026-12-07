@@ -5,7 +5,7 @@ umask 077
 usage() {
   cat <<'EOF'
 Usage: install.sh [--dry-run | --preview] [--yes] [--source DIRECTORY]
-Default: install the manager, download the source, then confirm, back up and apply configs.
+Default: install the manager, download the source, then confirm, back up and apply configs with Zsh frameworks.
 --dry-run, --preview  Show config changes without applying them (still downloads manager/source).
 --yes                Confirm installation for unattended setup; incompatible with preview.
 --apply              Explicit install alias, kept for compatibility.
@@ -83,5 +83,6 @@ if [ "$apply" = true ]; then
   if [ "$yes" = true ]; then sh "$source_dir/scripts/manage.sh" apply --yes; else sh "$source_dir/scripts/manage.sh" apply; fi
 else
   sh "$source_dir/scripts/manage.sh" diff
+  sh "$source_dir/scripts/manage.sh" plugins --zsh
   printf '\nPreview only. No configs applied. Install with:\n  sh "%s/install.sh" --source "%s"\n' "$source_dir" "$source_dir"
 fi

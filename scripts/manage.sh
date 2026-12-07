@@ -34,7 +34,7 @@ case $action in
     [ "${XDG_CONFIG_HOME:-$HOME/.config}" = "$HOME/.config" ] || { printf 'Custom XDG_CONFIG_HOME: review/copy selected modules manually.\n' >&2; exit 1; }
     cm diff
     if [ "${1-}" != --yes ]; then
-      printf '\nBack up and apply these configs? [y/N] ' >/dev/tty
+      printf '\nBack up configs, install Zsh frameworks, and apply these configs? [y/N] ' >/dev/tty
       read -r answer </dev/tty
       case $answer in y|Y|yes) ;; *) printf 'No config files changed.\n'; exit 0 ;; esac
     fi
@@ -56,6 +56,7 @@ case $action in
     done <"$backup/managed.txt"
     tar -czf "$backup/files.tar.gz" -C "$HOME" -T "$backup/existing.txt"
     printf 'Existing managed files backed up to %s\n' "$backup"
+    sh "$source_dir/scripts/plugins.sh" --zsh --apply
     cm --force apply
     printf '\nDotfiles applied successfully.\nOpen a new terminal to load the shell settings.\nOptional tools: dotfiles tools\nPreview updates: dotfiles update\n'
     ;;
