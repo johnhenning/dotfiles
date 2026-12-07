@@ -12,7 +12,7 @@ Requires macOS or Linux on ARM64/x86-64, with curl, tar and Git. Debian/Ubuntu,
 Fedora and WSL use the same configs. Native Windows shells are not supported.
 
 Install (downloads the repo and a pinned, checksum-verified chezmoi, then asks
-for confirmation before backing up and applying configs):
+for confirmation before backing up configs, installing Zsh frameworks, and applying configs):
 
 ```sh
 curl -fsSL https://johnhenning.dev/tools/dotfiles/install.sh | sh
@@ -33,13 +33,14 @@ or ancestors are rejected for manual review. Unmanaged files are kept. Applying
 replaces existing rc files: move settings you want to retain into the local
 modules below after reviewing the backup. Backups are never uploaded.
 
-Open a new terminal, then optionally install missing tools and frameworks:
+Open a new Zsh terminal to load Powerlevel10k. You can also install missing
+command-line tools or the tmux plugin manager:
 
 ```sh
 dotfiles tools              # show the plan
 dotfiles tools --apply      # system packages + pinned uv/Neovim when needed
-dotfiles plugins            # show optional framework plan
-dotfiles plugins --apply    # pinned Oh My Zsh, Powerlevel10k and TPM
+dotfiles plugins            # show framework plan
+dotfiles plugins --apply    # add optional TPM and reconcile Zsh frameworks
 dotfiles doctor
 ```
 
@@ -90,13 +91,14 @@ No project is automatically trusted. See [direnv](https://direnv.net/) and
   pane-directory splits, Catppuccin macchiato and existing plugin choices.
   Optional TPM bootstrap is pinned. Press Ctrl-Space then Shift-I to fetch tmux
   plugins; their versions follow upstream defaults, independently of the Neovim lock.
-- Zsh: history, completion, optional Oh My Zsh and Powerlevel10k. Existing
-  framework checkouts and `~/.p10k.zsh` are kept; a simple prompt works without
-  frameworks. Run `p10k configure` after optional framework installation.
+- Zsh: history, completion, and pinned Oh My Zsh and Powerlevel10k are ready
+  after applying dotfiles. The default prompt in `~/.config/zsh/p10k.zsh` uses
+  ASCII and starts without a setup wizard. Existing framework checkouts and
+  `~/.p10k.zsh` are kept. A personal `~/.p10k.zsh` overrides the default.
 - Bash: equivalent shared PATH, aliases, editor choices and history, with a simple
   prompt. Both shells integrate direnv when present and use uv. No mise activation.
 
-Your login shell stays unchanged. Choose a Nerd Font in your terminal for icons.
+Your login shell stays unchanged.
 Existing `~/.tmux.conf` or `~/.gitconfig` may take precedence over XDG configs:
 inspect and merge them rather than keeping competing definitions.
 

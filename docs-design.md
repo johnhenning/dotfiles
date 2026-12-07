@@ -10,7 +10,9 @@ data directory and checks out this repository. Installation is the default;
 `--dry-run` and `--preview` show config changes without applying them (manager
 and source downloads still occur). Applying requires terminal confirmation or
 `--yes`, backs up existing managed files locally,
-and rejects symlink targets or ancestors. Manager state is separate from any
+and rejects symlink targets or ancestors. A confirmed apply also installs pinned
+Oh My Zsh and Powerlevel10k before applying the shell files. The default prompt
+is a separate Zsh module and a local ~/.p10k.zsh takes precedence. Manager state is separate from any
 other chezmoi setup. Updating fetches only a fast-forward Git revision and
 shows a diff; applying remains a separate action.
 

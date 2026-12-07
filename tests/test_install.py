@@ -25,6 +25,16 @@ class InstallTests(unittest.TestCase):
                         XDG_STATE_HOME=str(self.home / '.local/state'),
                         XDG_CACHE_HOME=str(self.home / '.cache'),
                         ZDOTDIR=str(self.home), PATH='/usr/bin:/bin:/usr/sbin:/sbin')
+        self.env.update(TERM='xterm-256color')
+        for key in ('ZSH', 'ZSH_CUSTOM', 'POWERLEVEL9K_DISABLE_CONFIGURATION_WIZARD'):
+            self.env.pop(key, None)
+        # Most tests use existing frameworks to keep filesystem checks offline.
+        # CI also fetches the real pinned framework commits into an empty home.
+        self.framework = self.home / '.oh-my-zsh'
+        theme = self.framework / 'custom/themes/powerlevel10k/powerlevel10k.zsh-theme'
+        theme.parent.mkdir(parents=True)
+        theme.touch()
+        (self.framework / 'oh-my-zsh.sh').write_text('p10k() { :; }\n')
 
     def run_script(self, script, *args):
         return subprocess.run(['sh', str(ROOT / script), *args], env=self.env,
@@ -42,6 +52,7 @@ class InstallTests(unittest.TestCase):
         self.assertTrue((self.home / '.local/bin/dotfiles').exists())
 
     def test_bootstrap_dry_run_and_preview_leave_configs_unchanged(self):
+        shutil.rmtree(self.framework)
         existing = self.home / '.zshrc'
         existing.write_text('# keep my settings\n')
         for flag in ('--dry-run', '--preview'):
@@ -52,6 +63,7 @@ class InstallTests(unittest.TestCase):
                 self.assertEqual(existing.read_text(), '# keep my settings\n')
                 self.assertFalse((self.home / '.local/bin/dotfiles').exists())
                 self.assertFalse((self.home / '.local/state/john-dotfiles/backups').exists())
+                self.assertFalse(self.framework.exists())
 
     def test_preview_cannot_be_combined_with_install_confirmation(self):
         for flags in [('--dry-run', '--yes'), ('--yes', '--preview'),
@@ -99,6 +111,28 @@ class InstallTests(unittest.TestCase):
                                      'type path_prepend >/dev/null && type with_path >/dev/null'],
                                     env=self.env, text=True, capture_output=True)
             self.assertEqual(result.returncode, 0, result.stderr)
+
+    @unittest.skipUnless(shutil.which('zsh'), 'Zsh is unavailable')
+    def test_managed_prompt_default_and_local_override(self):
+        self.apply()
+        default = self.home / '.config/zsh/p10k.zsh'
+        self.assertTrue(default.is_file())
+        self.assertNotIn('POWERLEVEL9K', (self.home / '.zshrc').read_text())
+        custom = self.home / '.p10k.zsh'
+        self.assertFalse(custom.exists())
+
+        def check(body):
+            result = subprocess.run(['zsh', '-dic', body], env=self.env,
+                                    text=True, capture_output=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+
+        check('[[ $ZSH_THEME == powerlevel10k/powerlevel10k && '
+              '$POWERLEVEL9K_MODE == ascii && '
+              '$POWERLEVEL9K_DISABLE_CONFIGURATION_WIZARD == true ]]')
+        custom.write_text('typeset -g POWERLEVEL9K_MODE=compatible\n')
+        self.apply()
+        self.assertEqual(custom.read_text(), 'typeset -g POWERLEVEL9K_MODE=compatible\n')
+        check('[[ $POWERLEVEL9K_MODE == compatible ]]')
 
     def test_backup_directory_symlink_is_rejected_before_writes(self):
         outside = Path(self.temp.name).resolve() / 'outside'

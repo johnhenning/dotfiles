@@ -32,6 +32,31 @@ jobs:
         run: |
           export DOTFILES_CHEZMOI="$HOME/.local/share/john-dotfiles-tools/2.73.3/chezmoi"
           python3 -m unittest discover -s tests -v
+      - name: Install and load pinned Zsh frameworks in an empty home
+        shell: bash
+        run: |
+          root=$(mktemp -d)
+          root=$(cd "$root" && pwd -P)
+          export DOTFILES_CHEZMOI="$HOME/.local/share/john-dotfiles-tools/2.73.3/chezmoi"
+          export HOME="$root/home" ZDOTDIR="$root/home" TERM=xterm-256color
+          export XDG_CONFIG_HOME="$HOME/.config" XDG_DATA_HOME="$HOME/.local/share"
+          export XDG_STATE_HOME="$HOME/.local/state" XDG_CACHE_HOME="$HOME/.cache"
+          mkdir -p "$HOME"
+          unset ZSH ZSH_CUSTOM
+          sh install.sh --source "$GITHUB_WORKSPACE" --dry-run > /dev/null
+          test ! -e "$HOME/.oh-my-zsh"
+          sh install.sh --source "$GITHUB_WORKSPACE" --yes > /dev/null
+          sh install.sh --source "$GITHUB_WORKSPACE" --yes > /dev/null
+          test "$(git -C "$HOME/.oh-my-zsh" rev-parse HEAD)" = d2b7f557cceaddb16ba89bbf8200d8a8df35c4d8
+          test "$(git -C "$HOME/.oh-my-zsh/custom/themes/powerlevel10k" rev-parse HEAD)" = d05a1b00f9a61f9578bf9dc19b8451942dde8734
+          test ! -e "$HOME/.tmux/plugins/tpm"
+          test ! -e "$HOME/.p10k.zsh"
+          zsh -dic '
+            [[ $ZSH_THEME == powerlevel10k/powerlevel10k &&
+               $POWERLEVEL9K_MODE == ascii &&
+               $POWERLEVEL9K_DISABLE_CONFIGURATION_WIZARD == true ]] &&
+            (( $+functions[p10k] ))
+          '
   editor:
     runs-on: ubuntu-latest
     steps:
