@@ -1,7 +1,7 @@
 name: Dotfiles checks
 on:
   push:
-    branches: [main]
+    branches: [codex/zsh-editor-baseline]
   pull_request: {}
   workflow_call: {}
 permissions:
